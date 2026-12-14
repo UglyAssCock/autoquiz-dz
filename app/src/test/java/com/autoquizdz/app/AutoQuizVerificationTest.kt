@@ -230,4 +230,56 @@ class AutoQuizVerificationTest {
         val rainReply = repository.askAiDrivingTeacher("ما هي حدود السرعة في المطر؟")
         assertTrue(rainReply.legalRuleText.contains("80") && rainReply.legalRuleText.contains("100"))
     }
+
+    @Test
+    fun testGraphicsAssets_RealRoadSigns_RealCopDrawables_And_ZeroEmojisInContent() = runBlocking {
+        repository.initializeDatabase()
+
+        // 1. Verify all real traffic cop, top-down road scene, POV cockpit, and test graphics resolve cleanly
+        val requiredDrawables = listOf(
+            R.drawable.app_logo_badge,
+            R.drawable.img_cop_arm_up,
+            R.drawable.img_cop_front_stop,
+            R.drawable.img_cop_profile_go,
+            R.drawable.img_cop_slow_down,
+            R.drawable.img_cop_pull_over,
+            R.drawable.img_cop_night_baton,
+            R.drawable.img_topdown_cross,
+            R.drawable.img_topdown_roundabout,
+            R.drawable.img_topdown_straight,
+            R.drawable.img_ref_scene_cross_2cars,
+            R.drawable.img_ref_scene_roundabout_2cars,
+            R.drawable.img_pov_hero_preview,
+            R.drawable.img_pov_dashboard_console,
+            R.drawable.img_tests_header_car
+        )
+        for (resId in requiredDrawables) {
+            assertNotEquals("Drawable resource ID must be valid", 0, resId)
+            assertNotNull("Drawable resource $resId must load cleanly", context.getDrawable(resId))
+        }
+
+        // 2. Verify all 6 police officer traffic signs exist in database with PO_* graphic codes
+        val policeSigns = db.appDao().getAllSigns().filter { it.visualCode.startsWith("PO_") }
+        assertEquals(6, policeSigns.size)
+
+        // 3. Verify zero emojis across all seeded questions, signs, lessons, and road situations
+        val emojiRegex = Regex("[\\x{1F000}-\\x{1FAFF}\\u2600-\\u27BF\\uFE0F]")
+        for (q in db.appDao().getAllQuestions()) {
+            assertFalse("Emoji found in question ${q.id}", emojiRegex.containsMatchIn(q.questionAr))
+            assertFalse("Emoji found in explanation ${q.id}", emojiRegex.containsMatchIn(q.explanationAr))
+            q.optionsList().forEach { opt ->
+                assertFalse("Emoji found in option of question ${q.id}", emojiRegex.containsMatchIn(opt))
+            }
+        }
+        for (s in db.appDao().getAllSigns()) {
+            assertFalse("Emoji found in sign ${s.id}", emojiRegex.containsMatchIn(s.nameAr + s.meaning + s.driverAction))
+        }
+        for (l in db.appDao().getAllLessons()) {
+            assertFalse("Emoji found in lesson ${l.id}", emojiRegex.containsMatchIn(l.titleAr + l.summary + l.detailedExplanation))
+        }
+        for (sit in db.appDao().observeAllSituations().first()) {
+            assertFalse("Emoji found in situation ${sit.id}", emojiRegex.containsMatchIn(sit.titleAr + sit.questionAr + sit.explanationAr))
+        }
+    }
 }
+

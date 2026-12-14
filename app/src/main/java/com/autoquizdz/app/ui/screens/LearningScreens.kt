@@ -565,7 +565,7 @@ fun LessonDetailScreen(
                         contentDescription = null
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(if (lesson.isCompleted) "مكتمل ✓" else "تحديد كمكتمل")
+                    Text(if (lesson.isCompleted) "مكتمل" else "تحديد كمكتمل")
                 }
 
                 Button(

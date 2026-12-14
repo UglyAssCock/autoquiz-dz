@@ -75,8 +75,6 @@ fun ProfileAndStatsScreen(
     val bestExamScore = remember(quizResults) { quizResults.maxOfOrNull { it.scorePercent } ?: 0 }
     val unlockedBadges = remember(achievements) { achievements.count { it.isUnlocked } }
 
-    val avatarEmojis = listOf("🚗", "🏁", "🛡️", "⭐", "🎓", "🚦")
-
     if (showEditDialog) {
         var nameInput by remember { mutableStateOf(settings.username) }
         var chosenAvatar by remember { mutableIntStateOf(settings.avatarIndex) }
@@ -93,19 +91,23 @@ fun ProfileAndStatsScreen(
                         label = { Text("الاسم أو اللقب") },
                         singleLine = true
                     )
-                    Text("اختر الرمز الشخصي:", fontWeight = FontWeight.Bold)
+                    Text("اختر الشعار الشخصي:", fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        avatarEmojis.forEachIndexed { idx, emoji ->
-                            Surface(
-                                shape = CircleShape,
-                                color = if (chosenAvatar == idx) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        for (idx in 0..5) {
+                            Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .border(
+                                        width = if (chosenAvatar == idx) 3.dp else 0.dp,
+                                        color = if (chosenAvatar == idx) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                        shape = CircleShape
+                                    )
                                     .clickable { chosenAvatar = idx }
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(emoji, fontSize = 18.sp)
-                                }
+                                com.autoquizdz.app.ui.components.ProfileAvatarBadge(
+                                    avatarIndex = idx,
+                                    size = 42.dp
+                                )
                             }
                         }
                     }
@@ -184,11 +186,10 @@ fun ProfileAndStatsScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(64.dp)) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(avatarEmojis.getOrElse(settings.avatarIndex) { "🚗" }, fontSize = 30.sp)
-                            }
-                        }
+                        com.autoquizdz.app.ui.components.ProfileAvatarBadge(
+                            avatarIndex = settings.avatarIndex,
+                            size = 64.dp
+                        )
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(settings.username, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)

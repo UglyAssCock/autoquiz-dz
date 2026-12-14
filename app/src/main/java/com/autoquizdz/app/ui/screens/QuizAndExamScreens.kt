@@ -334,13 +334,19 @@ fun ExamsHubScreen(
                             if (mode == QuizModeType.DAILY_CHALLENGE && todayChallenge?.isClaimed == true) {
                                 Spacer(Modifier.width(8.dp))
                                 Surface(color = DzEmerald.copy(alpha = 0.18f), shape = RoundedCornerShape(50)) {
-                                    Text(
-                                        text = "مكتمل اليوم ✓",
-                                        color = DzEmerald,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = DzEmerald, modifier = Modifier.size(13.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = "مكتمل اليوم",
+                                            color = DzEmerald,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -804,26 +810,49 @@ fun ActiveQuizScreen(
                 }
             }
 
-            // Optional Sign or Road Situation Diagram
-            if (linkedSign != null || currentQ.diagramType.isNotBlank()) {
+            // Resolve Sign or Photorealistic Road Test Illustration for Visual & Situational Questions
+            val inferredDiagram = remember(currentQ.id, currentQ.diagramType, currentQ.signId) {
+                when {
+                    currentQ.diagramType.isNotBlank() -> currentQ.diagramType
+                    currentQ.signId.isNotBlank() -> ""
+                    currentQ.questionAr.contains("عون") && (currentQ.questionAr.contains("ضوء") || currentQ.questionAr.contains("ملتقى")) -> "POLICE_VS_GREEN_LIGHT"
+                    currentQ.questionAr.contains("دوار") || currentQ.questionAr.contains("محور دوراني") -> "ROUNDABOUT_YIELD"
+                    currentQ.questionAr.contains("إسعاف") || currentQ.questionAr.contains("تدخل استعجالي") -> "EMERGENCY_VEHICLE"
+                    currentQ.questionAr.contains("ممر الراجلين") || currentQ.questionAr.contains("عبور الراجلين") -> "PEDESTRIAN_CROSSING"
+                    currentQ.questionAr.contains("مسلك التسارع") || currentQ.category == "highway" -> "HIGHWAY_MERGE"
+                    currentQ.questionAr.contains("ضباب") -> "FOG_DRIVING_LIGHTS"
+                    currentQ.category == "overtaking" -> "OVERTAKE_MIXED_LINE"
+                    currentQ.category == "intersections" || currentQ.category == "priority" -> "CROSS_RIGHT_PRIORITY_2"
+                    else -> ""
+                }
+            }
+
+            if (linkedSign != null || inferredDiagram.isNotBlank()) {
                 Card(
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (linkedSign != null) MaterialTheme.colorScheme.surface else Color(0xFF0E1B33)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(if (linkedSign != null) 16.dp else 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         if (linkedSign != null) {
                             TrafficSignIllustration(
                                 visualCode = linkedSign.visualCode,
-                                modifier = Modifier.size(122.dp)
+                                modifier = Modifier.size(if (linkedSign.visualCode.startsWith("PO_")) 168.dp else 132.dp)
                             )
                         } else {
-                            RoadSituationIllustration(diagramType = currentQ.diagramType)
+                            RoadSituationIllustration(
+                                diagramType = inferredDiagram,
+                                height = 188.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
                 }

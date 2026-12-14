@@ -183,20 +183,14 @@ fun HomeDashboardScreen(
                             )
                         }
                         Spacer(Modifier.width(12.dp))
-                        Surface(
-                            shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.18f),
-                            modifier = Modifier.size(56.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Default.DirectionsCar,
-                                    contentDescription = null,
-                                    tint = DzGold,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                            }
-                        }
+                        Image(
+                            painter = painterResource(id = R.drawable.img_pov_hero_preview),
+                            contentDescription = "محاكي السياقة POV",
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier
+                                .size(width = 88.dp, height = 74.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                        )
                     }
                 }
             }
@@ -755,13 +749,21 @@ private fun DashboardHeroBanner(
                             Spacer(Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Surface(color = DzGold, shape = RoundedCornerShape(50)) {
-                                    Text(
-                                        text = "في الجزائر 🏁",
-                                        color = Color(0xFF0F172A),
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 12.sp,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "في الجزائر",
+                                            color = Color(0xFF0F172A),
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 12.sp
+                                        )
+                                        Spacer(Modifier.width(5.dp))
+                                        com.autoquizdz.app.ui.components.CheckeredFlagGraphic(
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Text(

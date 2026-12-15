@@ -15,6 +15,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -80,50 +83,33 @@ fun TrafficSignsLibraryScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         // Header
-        Surface(
-            color = DzEmerald,
-            shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
-            shadowElevation = 4.dp
+        com.autoquizdz.app.ui.design.PremiumHeader(
+            title = "مكتبة إشارات المرور الجزائرية",
+            subtitle = "${signs.size} إشارة رسمية • ${CategoryCatalog.signCategoryNamesAr.size - 1} فئة • عربي / Français",
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-            ) {
-                Text(
-                    text = "مكتبة إشارات المرور الجزائرية",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    text = "${signs.size} إشارة مصنفة في 12 فئة رسمية (عربي / Français)",
-                    color = Color.White.copy(alpha = 0.92f),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("ابحث بالعربية أو الفرنسية (مثال: قف، STOP، دوار)...") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = "مسح")
-                            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("ابحث بالعربية أو الفرنسية (قف، STOP، دوار)...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = "مسح")
                         }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(4.dp))
         }
 
         // Quick Action Buttons: Visual Sign Game, Random Sign, Sign Exam, Favorites filter
@@ -132,35 +118,16 @@ fun TrafficSignsLibraryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
-                AssistChip(
-                    onClick = { showVisualIdentifyGame = true },
-                    label = { Text("تحدي التعرف من الصورة", fontWeight = FontWeight.Bold) },
-                    leadingIcon = { Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                )
+                com.autoquizdz.app.ui.design.DzChip("تحدي التعرف على الإشارة", selected = true, icon = Icons.Default.Visibility) { showVisualIdentifyGame = true }
             }
             item {
-                AssistChip(
-                    onClick = {
-                        signs.randomOrNull()?.let { onSelectSign(it) }
-                    },
-                    label = { Text("إشارة عشوائية") },
-                    leadingIcon = { Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                )
+                com.autoquizdz.app.ui.design.DzChip("إشارة عشوائية", selected = false, icon = Icons.Default.Shuffle) { signs.randomOrNull()?.let { onSelectSign(it) } }
             }
             item {
-                AssistChip(
-                    onClick = onStartSignsQuiz,
-                    label = { Text("اختبار الإشارات (20)") },
-                    leadingIcon = { Icon(Icons.Default.Quiz, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                )
+                com.autoquizdz.app.ui.design.DzChip("اختبار الإشارات (20)", selected = false, icon = Icons.Default.Quiz, onClick = onStartSignsQuiz)
             }
             item {
-                FilterChip(
-                    selected = onlyFavorites,
-                    onClick = { onlyFavorites = !onlyFavorites },
-                    label = { Text("المفضلة (${bookmarkedSignIds.size})") },
-                    leadingIcon = { Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(17.dp)) }
-                )
+                com.autoquizdz.app.ui.design.DzChip("المفضلة (${bookmarkedSignIds.size})", selected = onlyFavorites, icon = Icons.Default.Star) { onlyFavorites = !onlyFavorites }
             }
         }
 
@@ -170,11 +137,7 @@ fun TrafficSignsLibraryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(CategoryCatalog.signCategoryNamesAr) { (catId, catName) ->
-                FilterChip(
-                    selected = selectedCategory == catId,
-                    onClick = { selectedCategory = catId },
-                    label = { Text(catName) }
-                )
+                com.autoquizdz.app.ui.design.DzChip(catName, selected = selectedCategory == catId) { selectedCategory = catId }
             }
         }
 
@@ -193,6 +156,7 @@ fun TrafficSignsLibraryScreen(
                             text = "إشارات شاهدتها مؤخراً",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(bottom = 6.dp)
                         )
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -253,10 +217,12 @@ fun TrafficSignsLibraryScreen(
                                 )
                             }
                         }
-                        TrafficSignIllustration(
-                            visualCode = sign.visualCode,
-                            modifier = Modifier.size(84.dp)
-                        )
+                        Box(
+                            Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFFF3F5F8)).padding(8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            TrafficSignIllustration(visualCode = sign.visualCode, modifier = Modifier.size(80.dp))
+                        }
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = sign.nameAr,
@@ -302,6 +268,7 @@ fun TrafficSignDetailScreen(
     onStopSpeak: () -> Unit,
     onOpenSign: (String) -> Unit,
     onStartSignQuiz: () -> Unit,
+    relatedQuestions: List<com.autoquizdz.app.data.local.QuestionEntity> = emptyList(),
 ) {
     var showFullScreenZoom by remember { mutableStateOf(false) }
     val relatedSigns = remember(sign.relatedSignIds, allSigns) {
@@ -384,12 +351,24 @@ fun TrafficSignDetailScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    TrafficSignIllustration(
-                        visualCode = sign.visualCode,
-                        modifier = Modifier
-                            .size(154.dp)
-                            .clickable { showFullScreenZoom = true }
-                    )
+                    Box(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                            .background(Brush.linearGradient(com.autoquizdz.app.ui.design.DzColors.HeaderGradient))
+                            .padding(18.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(24.dp)).background(Color(0xFFF3F5F8)).padding(16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            TrafficSignIllustration(
+                                visualCode = sign.visualCode,
+                                modifier = Modifier
+                                    .size(170.dp)
+                                    .clickable { showFullScreenZoom = true }
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(12.dp))
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -470,6 +449,15 @@ fun TrafficSignDetailScreen(
                 }
             }
 
+            if (relatedQuestions.isNotEmpty()) {
+                Text(
+                    text = "أسئلة امتحان مرتبطة بهذه الإشارة (${relatedQuestions.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                relatedQuestions.take(4).forEach { q -> RelatedQuestionCard(q) }
+            }
+
             Button(
                 onClick = onStartSignQuiz,
                 modifier = Modifier
@@ -480,6 +468,47 @@ fun TrafficSignDetailScreen(
                 Icon(Icons.Default.Quiz, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("اختبر نفسك في إشارات المرور", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RelatedQuestionCard(q: com.autoquizdz.app.data.local.QuestionEntity) {
+    var picked by remember(q.id) { mutableStateOf(-1) }
+    val options = remember(q.id) { q.optionsList() }
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(q.questionAr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            options.forEachIndexed { i, opt ->
+                val state = when {
+                    picked < 0 -> 0
+                    i == q.correctIndex -> 1
+                    i == picked -> 2
+                    else -> 0
+                }
+                val col = when (state) { 1 -> com.autoquizdz.app.ui.design.DzColors.Success; 2 -> com.autoquizdz.app.ui.design.DzColors.Danger; else -> MaterialTheme.colorScheme.outline }
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp))
+                        .background(if (state == 0) Color.Transparent else col.copy(alpha = 0.12f))
+                        .border(1.dp, col.copy(alpha = if (state == 0) 0.5f else 1f), RoundedCornerShape(12.dp))
+                        .clickable(enabled = picked < 0) { picked = i }
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(opt, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    if (state == 1) Icon(Icons.Default.CheckCircle, null, tint = col, modifier = Modifier.size(18.dp))
+                    if (state == 2) Icon(Icons.Default.Cancel, null, tint = col, modifier = Modifier.size(18.dp))
+                }
+            }
+            if (picked >= 0 && q.explanationAr.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(q.explanationAr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

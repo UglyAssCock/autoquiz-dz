@@ -122,9 +122,9 @@ class AutoQuizVerificationTest {
         assertEquals(24, lessons.size)
         assertEquals(setOf("مبتدئ", "متوسط", "متقدم"), lessons.map { it.level }.toSet())
 
-        // Verify 16 road situations & static guides
+        // Verify 30 road situations & static guides
         val situations = db.appDao().observeAllSituations().first()
-        assertEquals(16, situations.size)
+        assertEquals(30, situations.size)
         val guides = AssetDatabaseSeeder.loadStaticGuides(context)
         assertTrue(guides.terms.size >= 60)
         assertEquals(8, guides.licenceGuide.size)

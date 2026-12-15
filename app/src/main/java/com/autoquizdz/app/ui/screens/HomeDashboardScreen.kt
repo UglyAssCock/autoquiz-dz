@@ -637,7 +637,7 @@ private fun DashboardHeroBanner(
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(
-                        listOf(DzNavyHeader, DzRoyalBlue, Color(0xFF0C5B47))
+                        listOf(Color(0xFF0A1730), Color(0xFF0F2A57), Color(0xFF1546A0))
                     )
                 )
         ) {

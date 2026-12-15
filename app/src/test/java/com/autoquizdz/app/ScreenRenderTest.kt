@@ -108,4 +108,55 @@ class ScreenRenderTest {
             com.autoquizdz.app.ui.situations.RoadSituationsRedesignScreen(loadSituations(), emptyList(), { _, _, _ -> }, {}, {})
         }
     }
+
+    private fun loadSigns(): List<com.autoquizdz.app.data.local.TrafficSignEntity> {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<Application>()
+        val arr = org.json.JSONObject(ctx.assets.open("traffic_signs.json").bufferedReader().readText()).getJSONArray("signs")
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            com.autoquizdz.app.data.local.TrafficSignEntity(
+                id = o.getString("id"), orderIndex = o.getInt("orderIndex"), category = o.getString("category"),
+                visualCode = o.getString("visualCode"), nameAr = o.getString("nameAr"), nameFr = o.getString("nameFr"),
+                meaning = o.getString("meaning"), purpose = o.getString("purpose"), driverAction = o.getString("driverAction"),
+                realExample = o.getString("realExample"), relatedRule = o.getString("relatedRule"),
+                commonExamQuestion = o.getString("commonExamQuestion"), relatedSignIds = o.optString("relatedSignIds", ""),
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w392dp-h900dp-port-xhdpi")
+    fun signsLibraryDark() {
+        val signs = loadSigns()
+        shoot("screen_signs_library_dark") {
+            com.autoquizdz.app.ui.screens.TrafficSignsLibraryScreen(signs, signs.take(4), emptyList(), true, false, {}, {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w392dp-h900dp-port-xhdpi")
+    fun signsLibraryLight() {
+        val signs = loadSigns()
+        shoot("screen_signs_library_light", dark = false) {
+            com.autoquizdz.app.ui.screens.TrafficSignsLibraryScreen(signs, signs.take(4), emptyList(), true, false, {}, {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w392dp-h1900dp-port-xhdpi")
+    fun signDetailDark() {
+        val signs = loadSigns()
+        val sign = signs.first { it.visualCode.contains("STOP") }
+        val q = com.autoquizdz.app.data.local.QuestionEntity(
+            id = 1, code = "Q1", category = "signs", difficulty = "easy", lessonId = 0, signId = sign.id, diagramType = "",
+            questionAr = "ماذا تعني هذه الإشارة؟", optionA = "توقف إجباري عند الخط", optionB = "تخفيف السرعة فقط",
+            optionC = "ممنوع الوقوف", optionD = "طريق ذو أولوية", correctIndex = 0,
+            explanationAr = "إشارة قف تفرض التوقف التام وإعطاء الأولوية.", sourceType = "test",
+        )
+        shoot("screen_sign_detail_dark") {
+            com.autoquizdz.app.ui.screens.TrafficSignDetailScreen(
+                sign, signs, false, com.autoquizdz.app.voice.VoicePlaybackState.IDLE, true, {}, {}, {}, {}, {}, {}, listOf(q),
+            )
+        }
+    }
 }

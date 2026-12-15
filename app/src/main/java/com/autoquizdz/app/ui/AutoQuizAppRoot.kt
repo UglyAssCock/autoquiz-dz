@@ -269,8 +269,12 @@ fun AutoQuizAppRoot(viewModel: AutoQuizViewModel) {
                 if (sign != null) {
                     LaunchedEffect(sign.id) { viewModel.markSignViewed(sign.id) }
                     val isSaved = allBookmarks.any { it.itemKey == "SIGN:${sign.id}" }
+                    val relatedQuestions by androidx.compose.runtime.produceState(emptyList<com.autoquizdz.app.data.local.QuestionEntity>(), sign.id) {
+                        value = viewModel.questionsForSign(sign.id)
+                    }
                     TrafficSignDetailScreen(
                         sign = sign,
+                        relatedQuestions = relatedQuestions,
                         allSigns = allSigns,
                         isBookmarked = isSaved,
                         voiceState = voiceState,

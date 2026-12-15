@@ -225,6 +225,10 @@ class AutoQuizViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** Exam questions linked to a traffic sign (shown on the sign detail page). */
+    suspend fun questionsForSign(signId: String): List<com.autoquizdz.app.data.local.QuestionEntity> =
+        repository.dao.getQuestionsBySign(signId)
+
     fun solveRoadSituation(id: Int, selectedIndex: Int, isCorrect: Boolean) {
         viewModelScope.launch {
             repository.dao.markSituationSolved(id, selectedIndex)

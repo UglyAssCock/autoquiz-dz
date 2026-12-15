@@ -77,4 +77,35 @@ class ScreenRenderTest {
     fun lobbyLight() {
         shoot("screen_sim_lobby_light", dark = false) { DrivingSimulatorScreen(emptyList(), { _, _, _, _, _, _, _, _ -> }, {}) }
     }
+
+    private fun loadSituations(): List<com.autoquizdz.app.data.local.RoadSituationEntity> {
+        val json = org.json.JSONObject(File(System.getProperty("user.dir"), "src/main/assets/road_situations.json").readText())
+        val arr = json.getJSONArray("situations")
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            com.autoquizdz.app.data.local.RoadSituationEntity(
+                id = o.getInt("id"), titleAr = o.getString("titleAr"), diagramType = o.getString("diagramType"),
+                category = o.getString("category"), descriptionAr = o.getString("descriptionAr"), questionAr = o.getString("questionAr"),
+                optionA = o.getString("optionA"), optionB = o.getString("optionB"), optionC = o.getString("optionC"),
+                optionD = o.optString("optionD", ""), correctIndex = o.getInt("correctIndex"), explanationAr = o.getString("explanationAr"),
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w392dp-h1750dp-port-xhdpi")
+    fun situationsAnsweredDark() {
+        val list = loadSituations().map { if (it.id == 1) it.copy(isSolved = true, selectedOption = 1) else it }
+        shoot("screen_situations_dark") {
+            com.autoquizdz.app.ui.situations.RoadSituationsRedesignScreen(list, emptyList(), { _, _, _ -> }, {}, {})
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w392dp-h1100dp-port-xhdpi")
+    fun situationsLight() {
+        shoot("screen_situations_light", dark = false) {
+            com.autoquizdz.app.ui.situations.RoadSituationsRedesignScreen(loadSituations(), emptyList(), { _, _, _ -> }, {}, {})
+        }
+    }
 }

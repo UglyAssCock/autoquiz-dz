@@ -70,9 +70,11 @@ object AssetDatabaseSeeder {
             dao.insertLessonsIgnore(entities)
         }
 
-        if (dao.countSituations() == 0) {
-            val sitJson = readAssetText(context, "road_situations.json")
-            val arr = JSONObject(sitJson).getJSONArray("situations")
+        // Situations: insert-ignore whenever the asset holds more than the database, so new
+        // situations reach existing installs without touching the progress of solved ones.
+        val sitArr = JSONObject(readAssetText(context, "road_situations.json")).getJSONArray("situations")
+        if (dao.countSituations() < sitArr.length()) {
+            val arr = sitArr
             val entities = ArrayList<RoadSituationEntity>(arr.length())
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)

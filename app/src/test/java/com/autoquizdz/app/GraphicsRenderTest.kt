@@ -22,6 +22,9 @@ import com.autoquizdz.app.ui.graphics.drawRoadSign
 import com.autoquizdz.app.ui.simulator.SimWorldRenderer
 import com.autoquizdz.app.ui.simulator.drawCockpit
 import com.autoquizdz.app.ui.graphics.signText
+import com.autoquizdz.app.ui.situations.SceneFrame
+import com.autoquizdz.app.ui.situations.drawSituation
+import androidx.compose.ui.graphics.drawscope.withTransform
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -108,5 +111,38 @@ class GraphicsRenderTest {
         simFrame("sim_mountain_fog", SimMode.FREE_DRIVE, SimConditions(TimeOfDay.DAY, Weather.FOG, SceneryType.MOUNTAIN), 7f)
         simFrame("sim_highway", SimMode.HIGHWAY, SimConditions(), 14f, steer = -0.1f)
         simFrame("sim_roundabout", SimMode.ROUNDABOUTS, SimConditions(), 7f)
+    }
+
+    @Test
+    fun renderSituationScenes() {
+        val types = listOf(
+            "CROSS_RIGHT_PRIORITY_2", "CROSS_3_CARS", "ROUNDABOUT_YIELD", "STOP_INTERSECTION", "PEDESTRIAN_CROSSING",
+            "MOUNTAIN_MEETING", "OVERTAKE_MIXED_LINE", "TRAFFIC_LIGHT_YELLOW", "HIGHWAY_MERGE", "LEFT_TURN_ONCOMING",
+            "POLICE_VS_GREEN_LIGHT", "EMERGENCY_VEHICLE", "OVERTAKE_RIGHT_EXCEPTION", "FOG_DRIVING_LIGHTS", "BLINKING_YELLOW_YIELD",
+            "PARKING_DOWNHILL", "PRIORITY_ROAD_CROSS", "T_RIGHT_PRIORITY", "YIELD_JUNCTION", "ROUNDABOUT_ENTRY",
+            "ROUNDABOUT_EXIT", "NARROW_BRIDGE", "OBSTACLE_MEETING", "ONE_WAY_LEFT_TURN", "GREEN_LIGHT_BLOCKED",
+            "EXIT_PRIVATE", "HIGHWAY_EXIT", "STOP_T_TWO_CARS", "POLICE_ARM_RAISED", "ROADWORKS_DETOUR",
+        )
+        val cw = 600; val ch = 432
+        for (page in 0 until (types.size + 5) / 6) {
+            val slice = types.drop(page * 6).take(6)
+            render(cw * 2, ch * 3, "situations_$page", Color(0xFF0B1526)) {
+                slice.forEachIndexed { i, t ->
+                    val scene = com.autoquizdz.app.ui.situations.SituationCatalog.sceneFor(t)
+                    val ox = (i % 2) * cw.toFloat(); val oy = (i / 2) * ch.toFloat()
+                    withTransform({ translate(ox, oy); clipRect(0f, 0f, cw - 6f, ch - 6f) }) {
+                        drawContext.size = Size(cw - 6f, ch - 6f)
+                        drawSituation(scene, SceneFrame(timeS = 0.2f))
+                    }
+                    drawContext.size = Size(cw * 2f, ch * 3f)
+                    signText(t, ox + 120f, oy + 14f, 16f, Color.Yellow, condensed = false)
+                }
+            }
+        }
+        // progress mid-animation for one scene
+        render(cw, ch, "situation_anim", Color(0xFF0B1526)) {
+            val scene = com.autoquizdz.app.ui.situations.SituationCatalog.sceneFor("CROSS_3_CARS")
+            drawSituation(scene, SceneFrame(progress = 1.5f, timeS = 0.2f, chosen = mapOf("yellow" to 1, "me" to 2)))
+        }
     }
 }

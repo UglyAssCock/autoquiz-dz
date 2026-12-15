@@ -13,7 +13,7 @@ import com.autoquizdz.app.data.preferences.UserSettingsAndProfile
 import com.autoquizdz.app.data.repository.AutoQuizRepository
 import com.autoquizdz.app.data.repository.CategoryCatalog
 import com.autoquizdz.app.data.repository.QuizModeType
-import com.autoquizdz.app.ui.screens.SimulatorMode
+import com.autoquizdz.app.simulator.SimMode
 import com.autoquizdz.app.ui.screens.SimulatorScenariosCatalog
 import com.autoquizdz.app.ui.screens.buildGooglePlayUris
 import kotlinx.coroutines.CoroutineScope
@@ -219,7 +219,7 @@ class AutoQuizVerificationTest {
         assertEquals("ca-app-pub-7333057565331280/5995319164", AdManager.SUPPLIED_APP_OPEN_UNIT_ID)
 
         // 3. Verify Simulator scenarios & modes
-        assertEquals(6, SimulatorMode.entries.size)
+        assertEquals(8, SimMode.entries.size)
         assertEquals(15, SimulatorScenariosCatalog.scenarios.size)
         repository.recordSimulatorRun("learning", 2, "الاقتراب من إشارة قف", 110, 120, 0, 3, 45)
         assertEquals(1, db.appDao().observeSimulatorResults().first().size)
